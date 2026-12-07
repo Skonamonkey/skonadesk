@@ -54,22 +54,31 @@ $pages   = (int)ceil($total / $pageSize);
 $now = new DateTime('now', new DateTimeZone('UTC'));
 
 function time_ago(string $ts, DateTime $now): string {
-    if (!$ts) return '—';
+    if (!$ts) return __('time.never');
     try {
         $d = new DateTime($ts, new DateTimeZone('UTC'));
         $diff = $now->getTimestamp() - $d->getTimestamp();
-        if ($diff < 120)   return '<span class="badge badge-online"><span class="dot dot-green"></span>Online</span>';
-        if ($diff < 3600)  return (int)($diff/60) . ' min ago';
-        if ($diff < 86400) return (int)($diff/3600) . ' hr ago';
-        return $d->format('d M');
+        if ($diff < 120)   return '<span class="badge badge-online"><span class="dot dot-green"></span>' . htmlspecialchars(__('time.online')) . '</span>';
+        if ($diff < 3600)  return __('time.min_ago', (int)($diff/60));
+        if ($diff < 86400) return __('time.hr_ago', (int)($diff/3600));
+        return date_short($d);
     } catch (Exception $e) {
         return htmlspecialchars($ts);
     }
 }
 
+/**
+ * "DD Mon" with the month name taken from the active language (months.<1-12>).
+ * Falls back to the key (e.g. "months.5") if a locale is missing it, so a gap is
+ * visible rather than silently English.
+ */
+function date_short(DateTime $d): string {
+    return $d->format('d') . ' ' . __('months.' . (int)$d->format('n'));
+}
+
 function os_icon(string $os): string {
     if (!$os) {
-        return '<span class="os-icon os-icon-unknown" title="Unknown OS">
+        return '<span class="os-icon os-icon-unknown" title="' . htmlspecialchars(__('devices.unknown_os'), ENT_QUOTES) . '">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
