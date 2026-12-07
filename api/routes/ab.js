@@ -258,13 +258,44 @@ router.post('/ab/tag/add/:guid', requireAuth, (req, res) => {
 });
 
 // PUT /api/ab/tag/rename/{guid}  — body {"old": "oldname", "new": "newname"}
+//
+// Renaming a tag must move the devices that carry it too. ab_peers.tags stores a
+// JSON array of tag *names*, so the tag list and every peer's array have to be
+// rewritten together — otherwise the devices keep pointing at the old name and lose
+// the association. Both writes happen in one transaction.
 router.put('/ab/tag/rename/:guid', requireAuth, (req, res) => {
     const db = getDb();
     const oldName = req.body?.old;
     const newName = req.body?.new;
     if (!oldName || !newName) return res.status(400).json({ error: 'old and new required' });
+    if (oldName === newName) return res.send('');
 
-    db.prepare('UPDATE ab_tags SET name=? WHERE ab_guid=? AND name=?').run(newName, req.params.guid, oldName);
+    const rename = db.transaction(() => {
+        // Move the tag itself. Delete-then-insert rather than a plain UPDATE so that
+        // renaming onto an existing name merges the two instead of tripping
+        // UNIQUE(ab_guid, name); INSERT OR IGNORE keeps the existing row's colour.
+        const tag = db.prepare('SELECT color FROM ab_tags WHERE ab_guid = ? AND name = ?').get(req.params.guid, oldName);
+        if (tag) {
+            db.prepare('DELETE FROM ab_tags WHERE ab_guid = ? AND name = ?').run(req.params.guid, oldName);
+            db.prepare('INSERT OR IGNORE INTO ab_tags (ab_guid, name, color) VALUES (?, ?, ?)')
+                .run(req.params.guid, newName, tag.color);
+        }
+
+        // Move the devices that carry it: ab_peers.tags references tags by name.
+        const peers = db.prepare('SELECT id, tags FROM ab_peers WHERE ab_guid = ?').all(req.params.guid);
+        const upd   = db.prepare('UPDATE ab_peers SET tags=? WHERE id=?');
+        for (const p of peers) {
+            let tags;
+            try { tags = JSON.parse(p.tags || '[]'); } catch { continue; }
+            if (!Array.isArray(tags) || !tags.includes(oldName)) continue;
+            // De-duplicate: if the target name already existed, a peer carrying both
+            // must not end up with it listed twice.
+            const next = [...new Set(tags.map(t => (t === oldName ? newName : t)))];
+            upd.run(JSON.stringify(next), p.id);
+        }
+    });
+    rename();
+
     res.send('');
 });
 
