@@ -450,12 +450,12 @@
 
   "time": {
     "online": "Online",
-    "min_ago": "%d min atrás",
-    "hr_ago": "%d hr atrás",
-    "now": "agora mesmo",
-    "seconds": "%ds",
-    "minutes_seconds": "%dm %ds",
-    "hours_minutes": "%dh %dm",
+    "min_ago": "há %d min",
+    "hr_ago": "há %d h",
+    "now": "agora",
+    "seconds": "%d s",
+    "minutes_seconds": "%d min %d s",
+    "hours_minutes": "%d h %d min",
     "never": "—",
     "dash": "—"
   },
