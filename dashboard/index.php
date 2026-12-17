@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/api.php';
 require_once __DIR__ . '/includes/LanguageService.php';
+require_once __DIR__ . '/includes/timezone.php';
 
 session_init();
 
@@ -41,6 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_session_language($userLang);
             } elseif (!empty($_COOKIE['skona_lang'])) {
                 set_session_language($_COOKIE['skona_lang']);
+            }
+
+            // Remember the browser's timezone for the automatic display-timezone
+            // default. It is only a default: an explicit setting, or TZ on the
+            // container, still wins. Ignored silently if absent or invalid.
+            if (!empty($_POST['browser_timezone'])) {
+                set_session_timezone((string) $_POST['browser_timezone']);
             }
 
             header('Location: /home.php');
@@ -85,6 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST" class="login-form" autocomplete="on">
+      <input type="hidden" name="browser_timezone" id="browserTimezone" value="" />
       <div class="form-group">
         <label for="username"><?= __('login.username') ?></label>
         <input type="text" id="username" name="username" autocomplete="username"
@@ -114,6 +123,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   const saved = localStorage.getItem('skona-theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
   document.addEventListener('DOMContentLoaded', () => feather.replace({ 'stroke-width': 2 }));
+
+  // Hand the browser's timezone to the server so timestamps can be rendered in local
+  // time without the user having to configure anything. The API/dashboard still treat
+  // this as the lowest-priority default.
+  (function () {
+    var field = document.getElementById('browserTimezone');
+    if (!field) return;
+    try {
+      field.value = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (e) { /* leave empty: the server falls back to UTC */ }
+  })();
 </script>
 </body>
 </html>

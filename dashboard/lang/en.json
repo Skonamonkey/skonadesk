@@ -425,6 +425,13 @@
     "general": "General Settings",
     "default_language": "Default Language",
     "default_language_hint": "Default language used for new users and the login page.",
+    "timezone": "Display timezone",
+    "timezone_hint": "Timestamps are stored in UTC and converted for display only. Leave empty to use this browser's timezone.",
+    "timezone_use_browser": "Use this browser's timezone",
+    "timezone_current_setting": "Times are shown in %s — set explicitly here.",
+    "timezone_current_env": "Times are shown in %s — from the TZ environment variable.",
+    "timezone_current_browser": "Times are shown in %s — detected from this browser.",
+    "timezone_current_utc": "Times are shown in %s — nothing else is configured.",
     "saved": "Settings saved.",
     "save": "Save Settings"
   },

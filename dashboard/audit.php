@@ -59,7 +59,7 @@ page_open(__('audit.title'));
             }
         ?>
         <tr>
-          <td style="white-space:nowrap;font-size:0.7rem;color:var(--text-muted)"><?= htmlspecialchars(substr($row['created_at'] ?? '', 0, 16)) ?></td>
+          <td style="white-space:nowrap;font-size:0.7rem;color:var(--text-muted)"><?= htmlspecialchars(display_ts($row['created_at'] ?? '')) ?></td>
           <td><span class="badge <?= $badgeCls ?>"><?= $label ?></span></td>
           <td><code style="font-size:0.7rem"><?= htmlspecialchars($row['peer_id'] ?? '') ?></code></td>
           <td><code style="font-size:0.7rem"><?= htmlspecialchars($row['remote_id'] ?? '') ?></code></td>

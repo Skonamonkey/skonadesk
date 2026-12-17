@@ -133,7 +133,7 @@ page_open(__('dashboard.title'));
         <tbody>
           <?php foreach ($recentLog as $row): ?>
           <tr>
-            <td style="color:var(--text-muted);white-space:nowrap;"><?= htmlspecialchars(substr($row['created_at'] ?? '', 0, 16)) ?></td>
+            <td style="color:var(--text-muted);white-space:nowrap;"><?= htmlspecialchars(display_ts($row['created_at'] ?? '')) ?></td>
             <td><span class="badge badge-info"><?= htmlspecialchars($row['event_type'] ?? '') ?></span></td>
             <td style="font-family:monospace"><?= htmlspecialchars($row['peer_id'] ?? '') ?></td>
             <td><?= htmlspecialchars($row['action'] ?? '') ?></td>

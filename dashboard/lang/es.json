@@ -426,6 +426,13 @@
     "general": "Ajustes generales",
     "default_language": "Idioma por defecto",
     "default_language_hint": "Idioma por defecto utilizado para nuevos usuarios y la página de inicio de sesión.",
+    "timezone": "Zona horaria de visualización",
+    "timezone_hint": "Las marcas de tiempo se almacenan en UTC y solo se convierten para mostrarlas. Déjelo vacío para usar la zona horaria de este navegador.",
+    "timezone_use_browser": "Usar la zona horaria de este navegador",
+    "timezone_current_setting": "Las horas se muestran en %s — definida aquí.",
+    "timezone_current_env": "Las horas se muestran en %s — desde la variable de entorno TZ.",
+    "timezone_current_browser": "Las horas se muestran en %s — detectada en este navegador.",
+    "timezone_current_utc": "Las horas se muestran en %s — no hay nada más configurado.",
     "saved": "Ajustes guardados.",
     "save": "Guardar ajustes"
   },

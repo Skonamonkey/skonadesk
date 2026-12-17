@@ -119,7 +119,7 @@ page_open(__('sessions.title'));
             $targetUser  = htmlspecialchars($s['target_user']  ?? '');
             $since       = $s['connected_since'] ?? '';
             $duration    = duration_since($since, $now);
-            $sinceStr    = $since ? htmlspecialchars(substr($since, 0, 16)) : '—';
+            $sinceStr    = display_ts($since);
             $connType    = isset($s['conn_type']) && $s['conn_type'] !== null ? (int)$s['conn_type'] : null;
         ?>
         <tr>
@@ -158,7 +158,7 @@ page_open(__('sessions.title'));
           <td>
             <div style="font-weight:600;font-size:0.88rem;font-family:monospace;color:var(--color-warning)"><?= htmlspecialchars($duration) ?></div>
             <?php if ($sinceStr !== '—'): ?>
-            <div style="font-size:0.7rem;color:var(--text-muted)"><?= $sinceStr ?></div>
+            <div style="font-size:0.7rem;color:var(--text-muted)"><?= htmlspecialchars($sinceStr) ?></div>
             <?php endif; ?>
           </td>
           <td style="font-size:0.78rem;color:var(--text-muted)"><?= $callerIp ?: '—' ?></td>

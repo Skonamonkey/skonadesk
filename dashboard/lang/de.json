@@ -425,6 +425,13 @@
     "general": "Allgemeine Einstellungen",
     "default_language": "Standardsprache",
     "default_language_hint": "Standardsprache für neue Benutzer und die Anmeldeseite.",
+    "timezone": "Anzeige-Zeitzone",
+    "timezone_hint": "Zeitstempel werden in UTC gespeichert und nur für die Anzeige umgerechnet. Leer lassen, um die Zeitzone dieses Browsers zu verwenden.",
+    "timezone_use_browser": "Zeitzone dieses Browsers verwenden",
+    "timezone_current_setting": "Zeiten werden in %s angezeigt — hier festgelegt.",
+    "timezone_current_env": "Zeiten werden in %s angezeigt — aus der Umgebungsvariable TZ.",
+    "timezone_current_browser": "Zeiten werden in %s angezeigt — von diesem Browser erkannt.",
+    "timezone_current_utc": "Zeiten werden in %s angezeigt — sonst ist nichts konfiguriert.",
     "saved": "Einstellungen gespeichert.",
     "save": "Einstellungen speichern"
   },
