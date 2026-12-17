@@ -433,6 +433,21 @@
     "select": "Seleziona lingua",
     "system_default": "Predefinita di sistema"
   },
+  "months": {
+    "1": "gen",
+    "2": "feb",
+    "3": "mar",
+    "4": "apr",
+    "5": "mag",
+    "6": "giu",
+    "7": "lug",
+    "8": "ago",
+    "9": "set",
+    "10": "ott",
+    "11": "nov",
+    "12": "dic"
+  },
+
   "time": {
     "online": "Online",
     "min_ago": "%d min fa",

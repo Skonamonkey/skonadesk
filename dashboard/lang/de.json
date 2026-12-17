@@ -432,6 +432,21 @@
     "select": "Sprache auswählen",
     "system_default": "Systemstandard"
   },
+  "months": {
+    "1": "Jan.",
+    "2": "Feb.",
+    "3": "März",
+    "4": "Apr.",
+    "5": "Mai",
+    "6": "Juni",
+    "7": "Juli",
+    "8": "Aug.",
+    "9": "Sept.",
+    "10": "Okt.",
+    "11": "Nov.",
+    "12": "Dez."
+  },
+
   "time": {
     "online": "Online",
     "min_ago": "vor %d Min",
