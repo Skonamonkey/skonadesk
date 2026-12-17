@@ -426,6 +426,13 @@
     "general": "Impostazioni generali",
     "default_language": "Lingua predefinita",
     "default_language_hint": "Lingua predefinita utilizzata per i nuovi utenti e la pagina di accesso.",
+    "timezone": "Fuso orario di visualizzazione",
+    "timezone_hint": "Le marche temporali sono salvate in UTC e convertite solo per la visualizzazione. Lascia vuoto per usare il fuso orario di questo browser.",
+    "timezone_use_browser": "Usa il fuso orario di questo browser",
+    "timezone_current_setting": "Gli orari sono mostrati in %s — impostato qui.",
+    "timezone_current_env": "Gli orari sono mostrati in %s — dalla variabile d'ambiente TZ.",
+    "timezone_current_browser": "Gli orari sono mostrati in %s — rilevato da questo browser.",
+    "timezone_current_utc": "Gli orari sono mostrati in %s — nient'altro è configurato.",
     "saved": "Impostazioni salvate.",
     "save": "Salva impostazioni"
   },

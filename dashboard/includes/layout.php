@@ -3,7 +3,9 @@
 // Created by Mike Hayward — github.com/Skonamonkey
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/api.php';
 require_once __DIR__ . '/LanguageService.php';
+require_once __DIR__ . '/timezone.php';
 
 $_NAV = [
     ['path' => '/home.php',         'icon' => 'grid',       'label' => 'nav.dashboard'],

@@ -578,6 +578,33 @@ router.post('/ab/copy', requireAuth, requireAdmin, (req, res) => {
 
 // ── Settings ────────────────────────────────────────────────────────────────
 
+/**
+ * Valid IANA timezone names, taken from the runtime's own tz database so this can
+ * never drift from what the containers actually know. `Intl.supportedValuesOf` needs
+ * Node 18+; if it is missing we fall back to accepting the shape and let PHP's
+ * DateTimeZone be the judge on the rendering side.
+ */
+let IANA_ZONES = null;
+function isValidTimezone(tz) {
+    if (typeof tz !== 'string') {
+        return false;
+    }
+    if (tz === '') {
+        return true; // empty = no explicit override, fall back to auto
+    }
+    if (IANA_ZONES === null) {
+        try {
+            IANA_ZONES = new Set(Intl.supportedValuesOf('timeZone'));
+        } catch {
+            IANA_ZONES = new Set();
+        }
+    }
+    if (IANA_ZONES.size > 0) {
+        return IANA_ZONES.has(tz);
+    }
+    return /^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz);
+}
+
 router.get('/settings', requireAuth, requireAdmin, (req, res) => {
     const db = getDb();
     const rows = db.prepare('SELECT key, value FROM settings').all();
@@ -588,11 +615,32 @@ router.get('/settings', requireAuth, requireAdmin, (req, res) => {
     res.json({ data: settings });
 });
 
+// Read-only and deliberately NOT admin-only: every user's rendered timestamps depend
+// on this setting, so the dashboard needs it on non-admin pages too. It exposes a
+// timezone name and nothing else — the rest of the settings table stays admin-only.
+router.get('/timezone', requireAuth, (req, res) => {
+    const db = getDb();
+    const row = db.prepare("SELECT value FROM settings WHERE key = 'display_timezone'").get();
+    res.json({ display_timezone: (row && row.value) || '' });
+});
+
 router.put('/settings', requireAuth, requireAdmin, (req, res) => {
     const db = getDb();
-    const { default_language } = req.body || {};
+    const { default_language, display_timezone } = req.body || {};
+
+    // Validate before writing anything: a bad timezone must not leave the language
+    // half-applied and the caller wondering which half landed.
+    if (display_timezone !== undefined && !isValidTimezone(display_timezone)) {
+        return res.status(400).json({
+            error: `Unknown timezone: ${display_timezone}. Use an IANA name such as Europe/London, or leave empty to detect it automatically.`,
+        });
+    }
+
     if (default_language !== undefined) {
         db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('default_language', default_language);
+    }
+    if (display_timezone !== undefined) {
+        db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('display_timezone', display_timezone);
     }
     res.json({ data: 'ok' });
 });

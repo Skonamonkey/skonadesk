@@ -71,9 +71,14 @@ function time_ago(string $ts, DateTime $now): string {
  * "DD Mon" with the month name taken from the active language (months.<1-12>).
  * Falls back to the key (e.g. "months.5") if a locale is missing it, so a gap is
  * visible rather than silently English.
+ *
+ * The DateTime arrives in UTC (that is how it is stored) and is converted to the
+ * display zone first: at 00:30 UTC on the 1st it is still the previous day and month
+ * in the Americas, and the date shown has to match the reader's calendar.
  */
 function date_short(DateTime $d): string {
-    return $d->format('d') . ' ' . __('months.' . (int)$d->format('n'));
+    $local = (clone $d)->setTimezone(new DateTimeZone(display_timezone()));
+    return $local->format('d') . ' ' . __('months.' . (int) $local->format('n'));
 }
 
 function os_icon(string $os): string {
@@ -262,7 +267,7 @@ page_open(__('devices.title'));
               <?php endforeach; ?>
             <?php endif; ?>
           </td>
-          <td style="white-space:nowrap;font-size:0.72rem;color:var(--text-muted)"><?= time_ago($lastSeen, $now) !== htmlspecialchars($lastSeen) ? htmlspecialchars(substr($lastSeen,0,16)) : '—' ?></td>
+          <td style="white-space:nowrap;font-size:0.72rem;color:var(--text-muted)"><?= htmlspecialchars(display_ts($lastSeen)) ?></td>
           <td style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap"><?= format_version($ver) ?></td>
           <?php if ($user['is_admin']): ?>
           <td>

@@ -14,6 +14,7 @@ $flashType = 'success';
 $resp = api_get('/settings');
 $settings = $resp['data'] ?? [];
 $currentDefault = $settings['default_language'] ?? 'en';
+$currentTz      = $settings['display_timezone'] ?? '';
 $availableLangs = LanguageService::getAvailable();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,9 +22,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'save_settings') {
         $defaultLang = trim($_POST['default_language'] ?? 'en');
-        $resp = api_put('/settings', ['default_language' => $defaultLang]);
-        $flash = api_ok($resp) ? __('settings.saved') : api_error($resp);
-        if (!api_ok($resp)) $flashType = 'danger';
+        $timezone    = trim($_POST['display_timezone'] ?? '');
+        $resp = api_put('/settings', ['default_language' => $defaultLang, 'display_timezone' => $timezone]);
+
+        if (api_ok($resp)) {
+            // Redirect rather than re-render. display_timezone() caches per request, so
+            // rendering here would echo the zone that was in effect *before* the save.
+            header('Location: /settings.php?notice=' . urlencode(__('settings.saved')));
+            exit;
+        }
+
+        $flash     = api_error($resp);
+        $flashType = 'danger';
     }
 }
 
@@ -61,6 +71,28 @@ page_open(__('settings.title'));
           </small>
         </div>
 
+        <div class="form-group">
+          <label for="displayTimezone"><?= __('settings.timezone') ?></label>
+          <input type="text" id="displayTimezone" name="display_timezone"
+                 list="tzList" autocomplete="off" spellcheck="false"
+                 value="<?= htmlspecialchars($currentTz) ?>"
+                 style="padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border-input);background:var(--surface-input);color:var(--text-primary);width:100%;font-size:var(--font-sm)" />
+          <datalist id="tzList"></datalist>
+          <small style="display:block;margin-top:4px;color:var(--text-muted);font-size:0.7rem">
+            <?= __('settings.timezone_hint') ?>
+          </small>
+          <small style="display:block;margin-top:4px;color:var(--text-muted);font-size:0.7rem">
+            <?= htmlspecialchars(sprintf(
+                  __('settings.timezone_current_' . display_timezone_source()),
+                  display_timezone()
+                )) ?>
+          </small>
+          <button type="button" class="btn btn-ghost btn-sm" id="tzUseBrowser" style="margin-top:8px">
+            <svg data-feather="globe"></svg>
+            <?= __('settings.timezone_use_browser') ?>
+          </button>
+        </div>
+
         <div>
           <button type="submit" class="btn btn-primary">
             <svg data-feather="save"></svg>
@@ -72,5 +104,33 @@ page_open(__('settings.title'));
   </div>
 
 </div>
+
+<script>
+(function () {
+  // Fill the datalist from the browser's own tz database rather than shipping a
+  // hardcoded list that would go stale. The API validates again on save, so a typo
+  // is rejected server-side even if this script never runs.
+  var datalist = document.getElementById('tzList');
+  if (datalist && typeof Intl !== 'undefined' && Intl.supportedValuesOf) {
+    try {
+      Intl.supportedValuesOf('timeZone').forEach(function (z) {
+        var o = document.createElement('option');
+        o.value = z;
+        datalist.appendChild(o);
+      });
+    } catch (e) { /* older browser: the input still works as free text */ }
+  }
+
+  var btn = document.getElementById('tzUseBrowser');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zone = ''; }
+    if (!zone) { return; }
+    var input = document.getElementById('displayTimezone');
+    if (input) { input.value = zone; }
+  });
+})();
+</script>
 
 <?php page_close(); ?>

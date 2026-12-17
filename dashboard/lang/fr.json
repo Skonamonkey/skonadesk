@@ -426,6 +426,13 @@
     "general": "Paramètres généraux",
     "default_language": "Langue par défaut",
     "default_language_hint": "Langue par défaut utilisée pour les nouveaux utilisateurs et la page de connexion.",
+    "timezone": "Fuseau horaire d'affichage",
+    "timezone_hint": "Les horodatages sont stockés en UTC et convertis uniquement pour l'affichage. Laissez vide pour utiliser le fuseau horaire de ce navigateur.",
+    "timezone_use_browser": "Utiliser le fuseau horaire de ce navigateur",
+    "timezone_current_setting": "Les heures sont affichées en %s — défini ici.",
+    "timezone_current_env": "Les heures sont affichées en %s — depuis la variable d'environnement TZ.",
+    "timezone_current_browser": "Les heures sont affichées en %s — détecté depuis ce navigateur.",
+    "timezone_current_utc": "Les heures sont affichées en %s — rien d'autre n'est configuré.",
     "saved": "Paramètres enregistrés.",
     "save": "Enregistrer les paramètres"
   },
