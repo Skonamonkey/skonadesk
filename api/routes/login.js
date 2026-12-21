@@ -41,12 +41,9 @@ function recordFailure(ip, username) {
 function clearFailures(ip, username) { loginAttempts.delete(bruteKey(ip, username)); }
 
 router.get('/login-options', (req, res) => {
-    res.json([
-        {
-            name: 'password',
-            type: 'account',
-        }
-    ]);
+    // RustDesk expects a list of third-party login provider strings.
+    // SkonaDesk does not currently support third-party login.
+    res.json([]);
 });
 
 router.post('/login', (req, res) => {
@@ -68,7 +65,7 @@ router.post('/login', (req, res) => {
 
     if (!user || !bcrypt.compareSync(password, user.password)) {
         recordFailure(ip, username);
-        return res.json({ error: 'Invalid credentials' });
+        return res.json({ error: 'Wrong credentials' });
     }
 
     if (user.status === 0) {
