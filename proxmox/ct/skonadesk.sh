@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-source <(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVED/main/misc/build.func)
-# Author: Mike Hayward (Skonamonkey)
-# License: MIT | https://github.com/Skonamonkey/skonadesk/raw/main/LICENSE
-# Source: https://github.com/Skonamonkey/skonadesk
+# Our install scripts live in this repo rather than a community-scripts repo, so
+# the engine has to be told where they are BEFORE it loads — it resolves the
+# scripts base while sourcing build.func, so setting these afterwards is too late.
+# COMMUNITY_SCRIPTS_ALLOW_UNOFFICIAL stops it stopping to warn about the source.
+export COMMUNITY_SCRIPTS_URL="${COMMUNITY_SCRIPTS_URL:-https://raw.githubusercontent.com/Skonamonkey/skonadesk/main/proxmox}"
+export COMMUNITY_SCRIPTS_ALLOW_UNOFFICIAL=1
 
-COMMUNITY_SCRIPTS_URL="${COMMUNITY_SCRIPTS_URL:-https://raw.githubusercontent.com/Skonamonkey/skonadesk/main/proxmox}"
+# Engine bootstrap. The engine moved: it is now `community-scripts/core`, and the
+# old `ProxmoxVED/misc/build.func` path is gone (that repo became DevScripts).
+# Resolve a local core checkout first, then fall back to the current raw URL.
+_cs_boot="${COMMUNITY_SCRIPTS_CORE_DIR:-$(dirname "${BASH_SOURCE[0]}")/../../core}/core/build.func"
+source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_URL:-https://raw.githubusercontent.com/community-scripts/core/main}/core/build.func")
+# Author: Mike Hayward (Skonamonkey)
+# License: MIT | https://github.com/community-scripts/core/raw/main/LICENSE
+# Source: https://github.com/Skonamonkey/skonadesk
 
 APP="SkonaDesk"
 var_tags="${var_tags:-docker;remote-desktop}"
