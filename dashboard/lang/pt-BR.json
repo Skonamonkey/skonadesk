@@ -148,6 +148,7 @@
     "no_tags": "Nenhuma etiqueta ainda",
     "tag_added": "Etiqueta adicionada.",
     "tag_removed": "Etiqueta removida.",
+    "tag_not_removed": "Etiqueta não removida — pode ser uma etiqueta padrão gerida pelo cliente RustDesk.",
     "remove_tag": "Remover etiqueta",
     "confirm_remove_tag": "Remover etiqueta \"%s\"?",
     "add_tag_title": "Adicionar Etiqueta",

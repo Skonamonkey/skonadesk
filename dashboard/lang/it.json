@@ -148,6 +148,7 @@
     "no_tags": "Nessun tag",
     "tag_added": "Tag aggiunto.",
     "tag_removed": "Tag rimosso.",
+    "tag_not_removed": "Tag non rimosso — potrebbe essere un tag predefinito gestito dal client RustDesk.",
     "remove_tag": "Rimuovi tag",
     "confirm_remove_tag": "Rimuovere il tag \"%s\"?",
     "add_tag_title": "Aggiungi tag",

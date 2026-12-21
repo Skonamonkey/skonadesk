@@ -310,6 +310,12 @@ router.put('/ab/tag/update/:guid', requireAuth, (req, res) => {
 });
 
 // DELETE /api/ab/tag/{guid}  — body is JSON array of tag names ["tag1"]
+//
+// ⚠️ Must reply 200 with an EMPTY body. The RustDesk client calls this same
+// route (ab_model.dart -> deleteTag -> _jsonDecodeActionResp) and treats any
+// non-empty body as an error string, so returning JSON here would make the
+// client show a bogus failure. The dashboard therefore confirms the outcome by
+// re-reading the tag list rather than trusting this response.
 router.delete('/ab/tag/:guid', requireAuth, (req, res) => {
     const db = getDb();
     const names = Array.isArray(req.body) ? req.body : [];

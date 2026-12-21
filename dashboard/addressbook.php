@@ -53,8 +53,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'delete_tag' && $abGuid) {
         $tagName = $_POST['tag_name'] ?? '';
         $resp    = api_request('DELETE', "/ab/tag/$abGuid", [$tagName]);
-        $flash   = api_ok($resp) ? __('addressbook.tag_removed') : ("Failed: " . ($resp['error'] ?? 'unknown'));
-        if (!api_ok($resp)) $flashType = 'danger';
+        // The API replies 200 with an empty body whether or not the tag existed
+        // (the RustDesk client requires that), so a 2xx is not proof of removal.
+        // Re-read the tag list and report what actually happened: a default,
+        // client-managed tag is re-created on every address-book sync and so
+        // cannot be removed from here.
+        $after      = api_get("/ab/tags/$abGuid");
+        $verified   = is_array($after) && !isset($after['error']);
+        $stillThere = $verified && in_array($tagName, array_column($after, 'name'), true);
+        if (api_ok($resp) && $verified && !$stillThere) {
+            $flash = __('addressbook.tag_removed');
+        } else {
+            $flash     = __('addressbook.tag_not_removed');
+            $flashType = 'danger';
+        }
 
     } elseif ($action === 'set_password' && $abGuid) {
         $peerId = $_POST['peer_id'] ?? '';
